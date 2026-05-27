@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Sign in{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <h1 class="h3 mb-3">Calorie Tracker — Sign in</h1>
+    <p class="text-muted small">
+      Pick your username or create a new one. <strong>No password</strong> — this is
+      identification only, not authentication.
+    </p>
+
+    {% if users %}
+      <div class="card mb-3">
+        <div class="card-body">
+          <h2 class="h6">Existing users</h2>
+          <ul class="list-group">
+            {% for u in users %}
+              <li class="list-group-item">
+                <form method="post" class="d-flex justify-content-between align-items-center mb-0">
+                  {% csrf_token %}
+                  <input type="hidden" name="username" value="{{ u.username }}">
+                  <input type="hidden" name="next" value="{{ next }}">
+                  <span><strong>{{ u.username }}</strong>
+                    {% if u.display_name %}<small class="text-muted">— {{ u.display_name }}</small>{% endif %}
+                  </span>
+                  <button class="btn btn-sm btn-primary">Sign in</button>
+                </form>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="card">
+      <div class="card-body">
+        <h2 class="h6">Create new user</h2>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ next }}">
+          <div class="mb-2">
+            <label class="form-label">Username</label>
+            <input type="text" name="username" class="form-control"
+                   pattern="[a-z0-9_]{2,32}"
+                   title="2-32 chars, lowercase letters, digits, underscores"
+                   required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Display name (optional)</label>
+            <input type="text" name="display_name" class="form-control" maxlength="64">
+          </div>
+          <button class="btn btn-success">Create & sign in</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

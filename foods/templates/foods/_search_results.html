@@ -1,0 +1,31 @@
+{% if results %}
+  <ul class="list-group">
+    {% for food in results %}
+      <li class="list-group-item d-flex justify-content-between align-items-center food-result"
+          data-food-id="{{ food.pk }}"
+          data-food-name="{{ food.name }}"
+          data-kcal="{{ food.kcal_per_100g }}">
+        <span>
+          <strong>{{ food.name }}</strong>
+          {% if food.brand %}<small class="text-muted">{{ food.brand }}</small>{% endif %}
+          <small class="text-muted ms-2">{{ food.kcal_per_100g }} kcal/100g</small>
+        </span>
+        <button type="button" class="btn btn-sm btn-primary pick-food">Pick</button>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <div class="alert alert-secondary mb-0">
+    No matches for "<strong>{{ query }}</strong>".
+    <form method="post" action="{% url 'foods:llm_lookup' %}" class="mt-2 d-inline">
+      {% csrf_token %}
+      <input type="hidden" name="q" value="{{ query }}">
+      <button type="submit" class="btn btn-sm btn-warning"
+              hx-post="{% url 'foods:llm_lookup' %}"
+              hx-target="#llm-review"
+              hx-vals='{"q": "{{ query|escapejs }}"}'>
+        Ask AI for macros
+      </button>
+    </form>
+  </div>
+{% endif %}

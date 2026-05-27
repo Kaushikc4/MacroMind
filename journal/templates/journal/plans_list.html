@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Meal Plans{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Meal Plans</h1>
+  <a href="{% url 'journal:plan_create' %}" class="btn btn-primary">+ New plan</a>
+</div>
+
+{% if plans %}
+  <ul class="list-group">
+    {% for p in plans %}
+      <li class="list-group-item d-flex justify-content-between">
+        <a href="{% url 'journal:plan_detail' p.pk %}">{{ p.name }}</a>
+        <span class="text-muted">Week of {{ p.week_start_date }}</span>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="text-muted">No plans yet. Create one to map meals across 7 days.</p>
+{% endif %}
+{% endblock %}

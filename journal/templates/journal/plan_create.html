@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}New plan{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-3">New meal plan</h1>
+<form method="post" class="card card-body" style="max-width:500px">
+  {% csrf_token %}
+  <label class="form-label">Plan name</label>
+  <input type="text" name="name" class="form-control mb-3" placeholder="e.g. Cutting week 1" required>
+
+  <label class="form-label">Week starting (Monday)</label>
+  <input type="date" name="week_start_date" class="form-control mb-3"
+         value="{{ default_week_start|date:'Y-m-d' }}" required>
+
+  <button class="btn btn-primary">Create</button>
+</form>
+{% endblock %}

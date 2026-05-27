@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}{{ plan.name }}{% endblock %}
+
+{% block content %}
+{% load journal_extras %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">{{ plan.name }}</h1>
+  <form method="post" action="{% url 'journal:plan_apply' plan.pk %}" class="d-inline"
+        onsubmit="return confirm('Materialize this plan as 7 days of meal entries starting {{ plan.week_start_date }}?');">
+    {% csrf_token %}
+    <button class="btn btn-success">Apply plan to journal</button>
+  </form>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>Slot</th>
+        {% for d in day_dates %}<th class="text-center">{{ d|date:"D d M" }}</th>{% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for slot_value, slot_label in slot_choices %}
+        <tr>
+          <th>{{ slot_label }}</th>
+          {% for d in day_dates %}
+            <td>
+              {% with cell=grid|get_item:forloop.counter0|get_item:slot_value %}
+                {% if cell %}
+                  {% for e in cell %}
+                    <div class="small">{{ e.food.name }} <span class="text-muted">{{ e.quantity_g }}g</span></div>
+                  {% endfor %}
+                {% endif %}
+              {% endwith %}
+              <button class="btn btn-sm btn-outline-secondary mt-1"
+                      data-bs-toggle="collapse"
+                      data-bs-target="#add-{{ forloop.counter0 }}-{{ slot_value }}">+</button>
+              <div class="collapse mt-2" id="add-{{ forloop.counter0 }}-{{ slot_value }}">
+                {% include 'journal/_plan_add_form.html' with plan=plan day=forloop.counter0 slot=slot_value %}
+              </div>
+            </td>
+          {% endfor %}
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

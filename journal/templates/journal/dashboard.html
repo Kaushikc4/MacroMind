@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% load journal_extras %}
+{% block title %}{{ date }} — Calorie Tracker{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">{{ date|date:"l, d M Y" }}</h1>
+  <div>
+    <a href="{% url 'journal:dashboard_for_date' prev_date|date:'Y-m-d' %}" class="btn btn-outline-secondary btn-sm">&larr; Prev</a>
+    <a href="{% url 'journal:dashboard' %}" class="btn btn-outline-secondary btn-sm">Today</a>
+    <a href="{% url 'journal:dashboard_for_date' next_date|date:'Y-m-d' %}" class="btn btn-outline-secondary btn-sm">Next &rarr;</a>
+  </div>
+</div>
+
+<div class="card mb-4">
+  <div class="card-body">
+    {% if target %}
+      <div class="row text-center">
+        <div class="col">
+          <div class="text-muted small">kcal</div>
+          <div class="h4">{{ rollup.kcal_total }} / {{ target.kcal_target }}</div>
+          {% if progress.kcal is not None %}<div class="small">{{ progress.kcal }}%</div>{% endif %}
+        </div>
+        <div class="col">
+          <div class="text-muted small">Protein (g)</div>
+          <div class="h4">{{ rollup.protein_total }} / {{ target.protein_g_target }}</div>
+          {% if progress.protein is not None %}<div class="small">{{ progress.protein }}%</div>{% endif %}
+        </div>
+        <div class="col">
+          <div class="text-muted small">Carb (g)</div>
+          <div class="h4">{{ rollup.carb_total }} / {{ target.carb_g_target }}</div>
+          {% if progress.carb is not None %}<div class="small">{{ progress.carb }}%</div>{% endif %}
+        </div>
+        <div class="col">
+          <div class="text-muted small">Fat (g)</div>
+          <div class="h4">{{ rollup.fat_total }} / {{ target.fat_g_target }}</div>
+          {% if progress.fat is not None %}<div class="small">{{ progress.fat }}%</div>{% endif %}
+        </div>
+      </div>
+    {% else %}
+      <div class="alert alert-info mb-0">
+        No target set. <a href="{% url 'journal:targets' %}">Set one</a> to track progress.
+        <span class="ms-3 text-muted small">Today's intake: {{ rollup.kcal_total }} kcal, {{ rollup.protein_total }}g P / {{ rollup.carb_total }}g C / {{ rollup.fat_total }}g F</span>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-7">
+    {% for slot_value, slot_label in slot_choices %}
+      <div class="card slot-card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <strong>{{ slot_label }}</strong>
+          <button class="btn btn-sm btn-outline-primary"
+                  data-bs-toggle="collapse"
+                  data-bs-target="#log-{{ slot_value }}">+ Add</button>
+        </div>
+        <div class="card-body">
+          {% with entries=entries_by_slot|get_item:slot_value %}
+            {% if entries %}
+              <ul class="list-unstyled mb-2">
+                {% for e in entries %}
+                  <li class="d-flex justify-content-between border-bottom py-1">
+                    <span>{{ e.food.name }} <small class="text-muted">— {{ e.quantity_g }}g</small></span>
+                    <span>
+                      <span class="text-muted small me-2">{{ e.kcal }} kcal · {{ e.protein_g }}g P</span>
+                      <form method="post" action="{% url 'journal:delete_entry' e.pk %}" class="d-inline">
+                        {% csrf_token %}
+                        <button class="btn btn-sm btn-link text-danger p-0">&times;</button>
+                      </form>
+                    </span>
+                  </li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <p class="text-muted small mb-2">Nothing logged.</p>
+            {% endif %}
+          {% endwith %}
+          <div class="collapse" id="log-{{ slot_value }}">
+            {% include 'journal/_log_form.html' with slot=slot_value %}
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="col-md-5">
+    <div class="card">
+      <div class="card-header"><strong>Quick log from template</strong></div>
+      <div class="card-body">
+        {% if templates %}
+          {% for t in templates %}
+            <form method="post" action="{% url 'journal:template_apply' t.pk %}" class="mb-2">
+              {% csrf_token %}
+              <input type="hidden" name="date" value="{{ date|date:'Y-m-d' }}">
+              <div class="input-group input-group-sm">
+                <span class="input-group-text">{{ t.name }}</span>
+                <select name="meal_slot" class="form-select">
+                  {% for s, label in slot_choices %}<option value="{{ s }}">{{ label }}</option>{% endfor %}
+                </select>
+                <button class="btn btn-success">Apply</button>
+              </div>
+            </form>
+          {% endfor %}
+        {% else %}
+          <p class="text-muted small mb-0">No templates yet. Create one in admin.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="llm-review" class="mt-3"></div>
+{% endblock %}

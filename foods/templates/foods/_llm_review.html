@@ -1,0 +1,48 @@
+<div class="card mb-3">
+  <div class="card-body">
+    <h5 class="card-title">Confirm AI-estimated macros</h5>
+    <p class="text-muted small">
+      Confidence: {{ macros.confidence }}. Review and adjust before saving.
+    </p>
+    <form method="post" action="{% url 'foods:llm_save' %}">
+      {% csrf_token %}
+      <div class="row g-2">
+        <div class="col-12">
+          <label class="form-label">Name</label>
+          <input type="text" class="form-control" name="name" value="{{ macros.name }}" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">kcal / 100g</label>
+          <input type="number" step="0.01" class="form-control" name="kcal_per_100g" value="{{ macros.kcal_per_100g }}">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Protein g</label>
+          <input type="number" step="0.01" class="form-control" name="protein_g_per_100g" value="{{ macros.protein_g_per_100g }}">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Carb g</label>
+          <input type="number" step="0.01" class="form-control" name="carb_g_per_100g" value="{{ macros.carb_g_per_100g }}">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Fat g</label>
+          <input type="number" step="0.01" class="form-control" name="fat_g_per_100g" value="{{ macros.fat_g_per_100g }}">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Fiber g</label>
+          <input type="number" step="0.01" class="form-control" name="fiber_g_per_100g" value="{{ macros.fiber_g_per_100g }}">
+        </div>
+        {% if macros.common_portion_label %}
+        <div class="col-md-6">
+          <label class="form-label">Portion label</label>
+          <input type="text" class="form-control" name="portion_label" value="{{ macros.common_portion_label }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Portion grams</label>
+          <input type="number" step="0.01" class="form-control" name="portion_g" value="{{ macros.common_portion_g }}">
+        </div>
+        {% endif %}
+      </div>
+      <button type="submit" class="btn btn-success mt-3">Save food</button>
+    </form>
+  </div>
+</div>

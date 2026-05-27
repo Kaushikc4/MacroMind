@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Calorie Tracker{% endblock %}</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+  <style>
+    .ring {
+      display: inline-block; width: 90px; height: 90px; border-radius: 50%;
+      position: relative; text-align: center;
+    }
+    .ring .label { font-size: 0.7rem; color: #666; }
+    .ring .value { font-size: 1.1rem; font-weight: 700; line-height: 90px; }
+    .food-result { cursor: pointer; }
+    .slot-card { margin-bottom: 1rem; }
+    .totals-row { background: #f8f9fa; padding: 0.5rem 1rem; border-radius: 0.25rem; }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+      <a class="navbar-brand" href="{% url 'journal:dashboard' %}">Calorie Tracker</a>
+      <div class="navbar-nav me-auto">
+        <a class="nav-link" href="{% url 'journal:dashboard' %}">Today</a>
+        <a class="nav-link" href="{% url 'journal:plans_list' %}">Plans</a>
+        <a class="nav-link" href="{% url 'journal:templates_list' %}">Templates</a>
+        <a class="nav-link" href="{% url 'journal:targets' %}">Targets</a>
+      </div>
+      <div class="navbar-nav">
+        {% if request.tracker_user %}
+          <span class="navbar-text me-3">Signed in as <strong>{{ request.tracker_user.username }}</strong></span>
+          <a class="nav-link" href="{% url 'journal:logout' %}">Sign out</a>
+        {% else %}
+          <a class="nav-link" href="{% url 'journal:login' %}">Sign in</a>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+  <main class="container py-4">
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Meal Templates{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-3">Meal Templates</h1>
+<p class="text-muted small">"My usual breakfast" etc. — one-click log a fixed group of foods.</p>
+
+{% if templates %}
+  <ul class="list-group">
+    {% for t in templates %}
+      <li class="list-group-item">
+        <strong>{{ t.name }}</strong>
+        <ul class="mt-2 mb-0 small">
+          {% for item in t.item_set.all %}
+            <li>{{ item.food.name }} — {{ item.quantity_g }}g</li>
+          {% endfor %}
+        </ul>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <div class="alert alert-secondary">
+    Create templates in the Django admin: <a href="/admin/journal/mealtemplate/">/admin/journal/mealtemplate/</a>
+  </div>
+{% endif %}
+{% endblock %}

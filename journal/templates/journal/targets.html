@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Targets{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-3">Daily targets</h1>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}
+      <div class="row g-2">
+        <div class="col-md-3">
+          <label class="form-label">kcal target</label>
+          <input type="number" step="0.01" name="kcal_target" class="form-control"
+                 value="{{ current.kcal_target|default:2200 }}" required>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Protein (g)</label>
+          <input type="number" step="0.01" name="protein_g_target" class="form-control"
+                 value="{{ current.protein_g_target|default:150 }}" required>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Carb (g)</label>
+          <input type="number" step="0.01" name="carb_g_target" class="form-control"
+                 value="{{ current.carb_g_target|default:250 }}" required>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Fat (g)</label>
+          <input type="number" step="0.01" name="fat_g_target" class="form-control"
+                 value="{{ current.fat_g_target|default:70 }}" required>
+        </div>
+      </div>
+      <button class="btn btn-primary mt-3">Save target (effective today)</button>
+    </form>
+  </div>
+</div>
+
+{% if history %}
+  <h2 class="h5">History</h2>
+  <table class="table table-sm">
+    <thead><tr><th>Effective from</th><th>kcal</th><th>P</th><th>C</th><th>F</th></tr></thead>
+    <tbody>
+      {% for t in history %}
+        <tr>
+          <td>{{ t.effective_from }}</td>
+          <td>{{ t.kcal_target }}</td>
+          <td>{{ t.protein_g_target }}</td>
+          <td>{{ t.carb_g_target }}</td>
+          <td>{{ t.fat_g_target }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endif %}
+{% endblock %}

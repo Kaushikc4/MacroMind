@@ -1,0 +1,22 @@
+<div class="log-form-wrapper">
+  <input type="text" class="form-control form-control-sm mb-1 food-search-input"
+         placeholder="Find food..."
+         hx-get="{% url 'foods:search' %}"
+         hx-trigger="keyup changed delay:200ms"
+         hx-target="next .search-results"
+         hx-include="this"
+         name="q">
+  <div class="search-results"></div>
+
+  <form method="post" action="{% url 'journal:plan_add_entry' plan.pk %}" class="log-meal-form mt-2 d-none">
+    {% csrf_token %}
+    <input type="hidden" name="food_id" class="food-id-input">
+    <input type="hidden" name="meal_slot" value="{{ slot }}">
+    <input type="hidden" name="day_of_week" value="{{ day }}">
+    <div class="input-group input-group-sm">
+      <span class="input-group-text picked-food-name"></span>
+      <input type="number" step="0.01" name="quantity_g" class="form-control form-control-sm" placeholder="g" required>
+      <button class="btn btn-primary btn-sm">Add</button>
+    </div>
+  </form>
+</div>
